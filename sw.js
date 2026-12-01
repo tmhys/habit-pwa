@@ -1,43 +1,20 @@
 /**
- * アプリシェル（HTML/CSS/JS/アイコン）だけをキャッシュする。
- * data/habits.json は常に最新を取りに行く（古いまま出すと習慣の可視化として
- * 意味が無いため、明示的にキャッシュ対象から外す）。
+ * habit-pwa は廃止した（2026-12-01、tmhys/my-apps #18。習慣は日々と栞アプリで記録する）。
+ * この Service Worker は、自分のキャッシュを消して登録を外し、開いている画面を廃止の案内に読み直すだけ。
+ * （すでに入っている端末に「消す版」を配るためにファイルは残しておく）
+ *
+ * 消すのは habit-pwa のキャッシュ（habit-pwa- で始まるもの）だけ。同じ tmhys.github.io には
+ * マイツール（my-apps）なども同居していて、キャッシュの置き場を共有しているため。
+ * localStorage にも触らない（技術士の中継の設定 habitRelayUrl / habitRelayToken を共有している）。
  */
-const CACHE_NAME = 'habit-pwa-shell-v4';
-const SHELL_FILES = [
-  './',
-  './index.html',
-  './style.css',
-  './app.js',
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_FILES)).then(() => self.skipWaiting())
-  );
-});
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-
-  if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/data/')) return; // 習慣データは常にネットワークへ
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).catch(() => cached);
-    })
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('habit-pwa-')).map((k) => caches.delete(k)));
+    await self.registration.unregister();
+    const clients = await self.clients.matchAll({ type: 'window' });
+    clients.forEach((c) => c.navigate(c.url));
+  })());
 });
