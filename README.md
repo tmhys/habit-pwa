@@ -1,4 +1,15 @@
-# 習慣グリッド (habit-pwa)
+# 習慣グリッド (habit-pwa) — 廃止（2026-12-01）
+
+> **廃止しました。** 習慣の記録・確認・追加と削除は、日々と栞アプリ（`tmhys/github_obsidian` の `_app/android`）で行う。
+> 経緯は `tmhys/my-apps` の Issue #18。`tmhys/github_obsidian` からこのリポジトリへの転載は止めた。
+>
+> - 公開ページ（`index.html`）は廃止の案内だけにした。アプリの本体（`app.js` など）は戻すときのために残してある。
+> - `sw.js` は、入っている端末からキャッシュと Service Worker を消すだけの版にした。
+> - `data/habits.json` は最後に転載された時点のまま（もう更新されない）。
+> - このあとリポジトリはアーカイブ（読み取り専用）にする予定（ユーザーが Settings で行う）。
+>
+> 以下は廃止前の説明。
+
 
 [tmhys/github_obsidian](https://github.com/tmhys/github_obsidian)（非公開）の習慣ログを、
 [Loop Habit Tracker](https://play.google.com/store/apps/details?id=org.isoron.uhabits)

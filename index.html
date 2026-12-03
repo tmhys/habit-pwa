@@ -3,93 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>習慣グリッド</title>
-<meta name="description" content="github_obsidianの習慣ログを、Loop Habit Tracker風の一覧・詳細画面で表示・記録するPWA">
+<title>習慣グリッド（廃止）</title>
+<meta name="description" content="習慣グリッドは廃止しました。習慣は日々と栞アプリで記録します。">
 <meta name="theme-color" content="#4b3a8a">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css">
+<style>
+  :root { --bg: #f6f5fa; --card: #fff; --ink: #1f1b2e; --sub: #6b6680; --line: #e2dfec; --accent: #4b3a8a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15131c; --card: #1f1c29; --ink: #ece9f5; --sub: #a29db5; --line: #322e40; --accent: #b3a6ec; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 48px 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 18px; }
+  h1 { font-size: 20px; margin: 0 0 12px; color: var(--accent); }
+  p { line-height: 1.8; margin: 8px 0; font-size: 15px; }
+  .sub { color: var(--sub); font-size: 13px; }
+</style>
 </head>
 <body>
-
-<header class="topbar">
-  <h1>習慣</h1>
-  <div class="topbar-right">
-    <div id="updated-at" class="updated-at"></div>
-    <button id="settings-btn" class="icon-btn" aria-label="設定" title="設定">⚙️</button>
-  </div>
-</header>
-
 <main>
-  <div id="setup-hint" class="setup-hint hidden">
-    ⚙️ タップして記録の設定をする（habit-relayのURL・合言葉）
+  <div class="card">
+    <h1>習慣グリッドは廃止しました</h1>
+    <p>習慣の記録・確認・追加と削除は、Android の<strong>日々と栞アプリ</strong>の「習慣」の画面でできます。</p>
+    <p>これまでの記録は Obsidian（github_obsidian）に残っていて、日々と栞アプリと Obsidian の習慣ダッシュボードで見られます。</p>
+    <p class="sub">ホーム画面にこのアプリを置いている場合は、削除してかまいません。（2026-12-01）</p>
   </div>
-
-  <section id="habit-list" class="habit-list">
-    <div id="loading" class="loading">読み込み中…</div>
-  </section>
-
-  <p class="about">
-    チェック欄をタップすると、その日の実施を記録します（数秒間は「元に戻す」で取り消せます）。
-    習慣名をタップすると、スコア・履歴・カレンダー・連続記録の詳細が見られます。<br>
-    習慣の追加・削除は ⚙️ から行えます。日記は日記本体から自動判定するので、ここからは記録できません。<br>
-    データは <a href="https://github.com/tmhys/github_obsidian" target="_blank" rel="noopener">github_obsidian</a>
-    （非公開）から、実施した日付だけを自動転載しています。日記の文章はここには含まれません。
-  </p>
 </main>
-
-<!-- 習慣の詳細（Loop Habit Tracker の習慣画面に相当） -->
-<div id="detail" class="detail-screen hidden" role="dialog" aria-modal="true">
-  <header class="detail-bar">
-    <button id="detail-back" class="icon-btn back-btn" aria-label="戻る">←</button>
-    <h2 id="detail-title"></h2>
-  </header>
-  <div id="detail-body" class="detail-body"></div>
-</div>
-
-<div id="settings-modal" class="modal hidden">
-  <div class="modal-card">
-    <h2>設定</h2>
-    <p class="modal-note">
-      記録には <code>habit-relay</code>（GASの中継役）のURLと合言葉が必要です。
-      詳しくは <code>tmhys/gas</code> の <code>habit-relay/README.md</code> を参照。
-      設定はこの端末のブラウザ内だけに保存されます。
-    </p>
-    <label>中継URL
-      <input id="settings-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-    </label>
-    <label>合言葉（RELAY_TOKEN）
-      <input id="settings-token" type="text" placeholder="RELAY_TOKENの値">
-    </label>
-    <label class="check-label">
-      <input id="settings-reverse" type="checkbox">
-      一覧の日付を「古い日が左・今日が右」の順にする
-    </label>
-    <h3 class="modal-sub">習慣の管理</h3>
-    <div id="manage-list" class="manage-list"></div>
-    <div class="manage-add">
-      <input id="new-habit-label" type="text" maxlength="30" placeholder="新しい習慣（例: 🧘 瞑想）">
-      <select id="new-habit-mode" aria-label="種類">
-        <option value="streak">続けたい習慣</option>
-        <option value="log">回数を記録</option>
-      </select>
-      <input id="new-habit-id" type="text" maxlength="32" autocapitalize="off" placeholder="Tasker用ID（任意・英小文字）">
-      <button id="new-habit-add" class="btn-primary">追加</button>
-    </div>
-    <p class="modal-note">
-      削除しても記録は Obsidian に残り、同じIDで追加し直せば元に戻ります。
-      Taskerのアプリ起動検知で記録したい習慣には、分かりやすいID（例: <code>meditation</code>）を付けておくと楽です。
-    </p>
-    <div class="modal-actions">
-      <button id="settings-cancel" class="btn-secondary">閉じる</button>
-      <button id="settings-save" class="btn-primary">保存</button>
-    </div>
-  </div>
-</div>
-
-<div id="tooltip" class="tooltip hidden"></div>
-
-<script src="app.js"></script>
+<script>
+  // 入っている古い Service Worker を新しい版（自分を消す版）に入れ替えさせる
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (rs) {
+      rs.forEach(function (r) { if (r.scope.indexOf('/habit-pwa/') >= 0) r.update().catch(function () {}); });
+    }).catch(function () {});
+  }
+</script>
 </body>
 </html>
